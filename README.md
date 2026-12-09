@@ -41,8 +41,6 @@ Using Python, Microsoft SQL Server and Power BI, the project investigates how a 
 6. Product Performance & Margin Intelligence
 7. Customer Value & RFM Profiling
 8. Operational & Experience Intelligence
-9. Returns, Refunds and Net Revenue Analysis
-10. Customer Cohort Retention Analysis
 
 ## Dataset
 
@@ -54,32 +52,58 @@ The dataset and its limitations will be documented. Findings will be presented a
 
 Project setup and source-data reproduction are the initial milestones. Further analytical results and dashboard deliverables will be added as they are completed and validated.
 
-## Project Structure
 
-```text
 retail-sales-customer-intelligence/
-│
-├── data/
-│   ├── source/              # Original synthetic source data
-│   ├── prepared/            # Cleaned and validated datasets
-│   └── reporting/           # Data prepared for Power BI
-│
-├── pipeline/                # Python data preparation workflow
-│
-├── sql/                     # SQL Server business analysis
-│
-├── notebooks/               # Exploratory and analytical notebooks
-│
-├── dashboard/
-│   ├── screenshots/         # Power BI dashboard previews
-│   └── README.md            # Dashboard documentation
-│
-├── documentation/           # Project methodology and definitions
 │
 ├── README.md
 ├── requirements.txt
-└── .gitignore
-```
+├── .gitignore
+│
+├── scripts/
+│   ├── build_source_data.py
+│   ├── prepare_retail_data.py
+│   ├── derive_business_features.py
+│   ├── profile_customer_value.py
+│   ├── prepare_reporting_data.py
+│   └── run_pipeline.py
+│
+├── data/
+│   ├── README.md
+│   ├── raw/
+│   ├── processed/
+│   └── reporting/
+│
+├── notebooks/
+│   ├── 01_source_data_assessment.ipynb
+│   ├── 02_customer_behaviour.ipynb
+│   ├── 03_customer_value_profiling.ipynb
+│   └── 04_retail_business_intelligence.ipynb
+│
+├── sql/
+│   ├── 01_data_integrity_audit.sql
+│   ├── 02_revenue_reconciliation.sql
+│   ├── 03_sales_performance.sql
+│   ├── 04_customer_behaviour.sql
+│   ├── 05_cohort_retention.sql
+│   ├── 06_product_margin_analysis.sql
+│   ├── 07_customer_value_segments.sql
+│   └── 08_operational_performance.sql
+│
+├── dashboard/
+│   ├── dashboard_data/
+│   ├── screenshots/
+│   ├── powerbi_dashboard_guide.md
+│   └── Retail_Sales_Customer_Intelligence.pbix
+│
+├── reports/
+│   ├── executive_summary.md
+│   ├── data_dictionary.md
+│   ├── business_recommendations.md
+│   └── metric_definitions.md
+│
+└── tests/
+    └── test_pipeline.py
+
 
 The project is organised into separate directories to maintain a clear workflow, improve reproducibility and make the analytical process easy to navigate.
 
