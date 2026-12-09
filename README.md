@@ -52,8 +52,11 @@ The dataset and its limitations will be documented. Findings will be presented a
 
 Project setup and source-data reproduction are the initial milestones. Further analytical results and dashboard deliverables will be added as they are completed and validated.
 
+## Project Structure
 
+The following represents the planned project architecture. Files and directories will be created progressively as the project develops.
 retail-sales-customer-intelligence/
+
 │
 ├── README.md
 ├── requirements.txt
@@ -103,6 +106,14 @@ retail-sales-customer-intelligence/
 │
 └── tests/
     └── test_pipeline.py
+
+## Acknowledgement
+
+The initial project direction and structural inspiration were informed by the following reference repository:
+
+[ E-commerce Revenue & Customer Analytics](https://github.com/ALPHAtech27/ecommerce-revenue-customer-analytics)
+
+This project is independently implemented, with its own data-generation workflow, validation procedures, analytical methods and business conclusions.
 
 
 The project is organised into separate directories to maintain a clear workflow, improve reproducibility and make the analytical process easy to navigate.
