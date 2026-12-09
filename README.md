@@ -57,6 +57,8 @@ Project setup and source-data reproduction are the initial milestones. Further a
 The following represents the planned project architecture. Files and directories will be created progressively as the project develops.
 retail-sales-customer-intelligence/
 
+
+retail-sales-customer-intelligence/
 │
 ├── README.md
 ├── requirements.txt
@@ -106,6 +108,7 @@ retail-sales-customer-intelligence/
 │
 └── tests/
     └── test_pipeline.py
+
 
 ## Acknowledgement
 
