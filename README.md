@@ -1,6 +1,3 @@
-# Retail-sales-customer-intelligence
-End-to-end retail analytics project using Python, SQL Server and Power BI to investigate data quality, sales performance, customer behaviour, retention, product profitability and business operations.
-
 # Retail Sales & Customer Intelligence
 
 An end-to-end data analytics portfolio project exploring retail sales performance, customer purchasing behaviour, retention, product profitability and operational efficiency.
