@@ -172,7 +172,7 @@ The data includes deliberately introduced data-quality problems to make the prof
 
 **Tools:** Python, Pandas, NumPy and Jupyter Notebook.
 
-**Explore:** [Python project folder](python/)
+**Explore:** [01 — Generate Synthetic Data](python/01_generate_data.py)
 
 **Data output:** The generated CSV files are used as the source data for the next stage.
 
@@ -331,7 +331,7 @@ The work focuses on understanding distributions, patterns and relationships in t
 
 **Tools:** Python, Pandas, NumPy, Matplotlib and Jupyter Notebook.
 
-**Explore:** [Python notebooks](python/)
+**Explore:** [02 — Python Exploratory Analysis](python/02_analysis.ipynb)
 
 **Why this matters:** Python provides a flexible environment for exploratory analysis and visual investigation, complementing SQL-based analysis.
 
