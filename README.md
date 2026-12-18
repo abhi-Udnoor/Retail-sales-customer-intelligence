@@ -477,12 +477,16 @@ Retail-sales-customer-intelligence/
 ├── requirements.txt
 ├── .gitignore
 │
+├── data/
+│   └── README.md
+│
 ├── docs/
 │   └── CommerceScope_BRD.md
 │
 ├── python/
 │   ├── 01_generate_data.py
-│   └── 02_analysis.ipynb
+│   ├── 02_analysis.ipynb
+│   └── README.md
 │
 ├── sql/
 │   ├── 01_load_raw.sql
@@ -490,10 +494,12 @@ Retail-sales-customer-intelligence/
 │   ├── 03_clean.sql
 │   ├── 04_create_views.sql
 │   ├── 05_analysis.sql
-│   └── 06_validation_checks.sql
+│   ├── 06_validation_checks.sql
+│   └── README.md
 │
 ├── powerbi/
-│   └── CommerceScope.pbix
+│   ├── CommerceScope.pbix
+│   └── README.md
 │
 └── screenshots/
     ├── 01_home.png
@@ -501,7 +507,7 @@ Retail-sales-customer-intelligence/
     ├── 03_delivery_analytics.png
     ├── 04_customer_analytics.png
     ├── 05_product_analytics.png
-    ├── data model.png
+    ├── data_model.png
     └── README.md
 ```
 
