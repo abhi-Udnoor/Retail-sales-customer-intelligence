@@ -1,644 +1,538 @@
-# CommerceScope
-### Retail Sales & Customer Intelligence
-**An End-to-End Data Analytics Project using Python, SQL Server and Power BI**
+# CommerceScope: Retail Sales & Customer Intelligence
+
+**An end-to-end data analytics project using Python, SQL Server and Power BI**
+
+![SQL Server](https://img.shields.io/badge/SQL%20Server-T--SQL-CC2927) ![Python](https://img.shields.io/badge/Python-pandas%20%7C%20matplotlib-3776AB) ![Power BI](https://img.shields.io/badge/Power%20BI-DAX-F2C811)
+
+![Home dashboard](screenshots/01_home.png)
+
+> **Data note:** FreshBox is a fictional online grocery retailer. All data was generated using Python for this portfolio project. The results describe this synthetic dataset only; they are not facts about a real company or the Prague market.
 
 ---
 
-## 1. Project Overview
+## 1. Project at a glance
 
-CommerceScope is an end-to-end data analytics portfolio project built around **FreshBox**, a fictional online grocery delivery business operating in Prague, Czech Republic.
+**In plain words:** FreshBox is a fictional online supermarket in Prague. Management wants to understand sales performance, delivery delays, customer experience, repeat purchases and product performance.
 
-The project simulates a real-world data analytics assignment: starting with synthetically generated business data, investigating its quality, preparing reliable analytical datasets, answering business questions, and presenting the findings through an interactive Power BI dashboard.
+I generated a deliberately imperfect dataset, investigated and cleaned it using SQL Server, created analytical views, answered five business questions and built an interactive five-page Power BI dashboard.
 
-The objective is not simply to create charts. It is to demonstrate how a data analyst approaches a business problem, works with imperfect data, validates results, and translates analysis into meaningful business insights.
+The goal was to demonstrate a complete data analytics workflow: starting with a business problem, preparing data that can be trusted, analysing it and communicating useful findings.
 
-### Business questions
+| | |
+|---|---|
+| **Business problem** | How are sales performing, where are deliveries late, how do customers respond, and which products generate the most revenue? |
+| **Data** | 4 related synthetic tables, 35,155 raw rows and 18 columns |
+| **Tools** | Python, SQL Server (T-SQL), Power BI (DAX), GitHub |
+| **Result** | Data generation, profiling, cleaning, analytical views, 5 SQL business analyses, validation checks and a 5-page dashboard |
+| **My role** | End-to-end project: business questions, data generation, data preparation, SQL analysis, dashboard development, validation and documentation |
 
-- How are revenue and order volumes changing over time?
-- Which product categories and products contribute most to revenue?
-- Which districts and delivery periods experience more delays?
-- Is delivery performance associated with customer satisfaction?
-- How many customers make another purchase within 60 days?
-- Does the first delivery experience relate to customer retention?
+### Key results in 30 seconds
 
----
+- **4.30 million** in total revenue from **6,364 delivered orders**. Average order value: **675.76** (displayed in Power BI as Kč).
+- **19.71%** of assessable delivered orders were late. Late deliveries were approximately **40.23 minutes** late on average.
+- Evening orders had a **29.27%** late delivery rate, compared with **12.08%** for day orders.
+- **Praha 4 (31.32%)** and **Praha 9 (30.25%)** had the highest late delivery rates among the displayed district groups.
+- Average customer rating was **2.79 / 5** for late deliveries and **4.25 / 5** for on-time deliveries.
+- The 60-day repeat-purchase rate was **56.3%** after a late first delivery and **77.0%** after an on-time first delivery.
+- October revenue was **15.2% lower** than September revenue.
+- The top 10 products contributed **49.0%** of total revenue.
 
-## 2. Dataset: Intentionally Messy Synthetic Data
+**Delivery measurement note:** There were 6,364 delivered orders, but only 6,301 had usable delivery information for classifying performance. The remaining 63 could not reliably be classified as late or on time. Therefore, the 19.71% late rate uses 6,301 assessable delivered orders as its denominator.
 
-CommerceScope uses a **synthetically generated dataset** representing the fictional FreshBox online grocery delivery business.
+### How to read this repository in 5 minutes
 
-The dataset was generated using Python. It does not contain real FreshBox customer information or actual commercial transactions.
-
-The purpose was not simply to create realistic-looking records. We deliberately designed the dataset to contain **messy and imperfect data**, similar to the challenges a data analyst may encounter when working with real business systems.
-
-### Why generate synthetic data?
-
-- To create a realistic business scenario without exposing personal or confidential information.
-- To practise working with multiple related business tables.
-- To investigate missing values, inconsistent formats and incomplete records.
-- To practise data profiling, cleaning and validation.
-- To build a complete analytics project without depending on a company's private database.
-
-### Intentionally introduced data-quality issues
-
-The generated dataset includes controlled data-quality problems such as:
-
-- Missing values in selected columns.
-- Inconsistent date and time formats, including Czech-style and ISO-style representations.
-- Incomplete delivery information.
-- Missing customer ratings.
-- Inconsistent data representations requiring investigation and standardisation.
-
-These issues make data profiling and cleaning meaningful parts of the project.
-
-**Important:** The dataset is entirely synthetic. The results represent the generated dataset only and should not be interpreted as actual company or market performance.
+| Time | What to look at |
+|---|---|
+| 1 min | This overview and the dashboard screenshots in [`screenshots/`](screenshots/) |
+| 3 min | [Business Requirements Document](docs/CommerceScope_BRD.md) |
+| 5 min | The SQL workflow in [`sql/`](sql/), especially `03_clean.sql`, `04_create_views.sql` and `05_analysis.sql` |
 
 ---
 
-## 3. Dataset Structure
+## 2. Business questions
 
-The project contains four original CSV datasets, imported into the raw layer of SQL Server.
+The analysis was organised around five core business questions.
 
-| Dataset / Table | Rows | Columns | What one row represents |
-|---|---:|---:|---|
-| `customers` | 1,836 | 3 | One customer |
-| `products` | 42 | 4 | One product |
-| `orders` | 6,719 | 7 | One customer order |
-| `order_items` | 26,558 | 4 | One product line within an order |
-| **Total** | **35,155** | **18** | **Four related datasets** |
-
-*Counts refer to the original source datasets used in the project.*
-
-### Understanding the four tables
-
-**1. Customers**
-
-Contains customer-level information, including customer identifiers, district and registration information.
-
-**2. Products**
-
-Contains product-level information, including product identifiers, product names and category information.
-
-**3. Orders**
-
-Contains order-level information, including order identifiers, customer references, order dates, delivery information and order status.
-
-**4. Order Items**
-
-Contains individual product lines within orders, including order references, product references, quantities and item-level price information.
-
-### How are the tables connected?
-
-Consider a customer who places an order containing three different products.
-
-- The Customers table identifies the customer.
-- The Orders table records the order.
-- The Order Items table records each purchased product separately.
-- The Products table provides descriptive information about each product.
-
-The relationships are:
-
-- One customer can place multiple orders.
-- One order can contain multiple order items.
-- One product can appear in multiple order items.
-
-Understanding what one row represents in each table is essential. Otherwise, joining tables and calculating totals can lead to duplicated records and incorrect business metrics.
-
----
-
-## 4. Tools and Technologies
-
-| Tool | Purpose | How it was used |
+| # | Business question | Where it is answered |
 |---|---|---|
-| Python | Data generation and analysis | Generates the synthetic dataset and supports exploratory analysis |
-| Pandas | Data manipulation | Reads, investigates and transforms tabular data |
-| NumPy | Numerical operations | Supports calculations and data generation |
-| Jupyter Notebook | Interactive Python environment | Documents code, explanations and results together |
-| SQL Server | Database management | Stores raw and cleaned datasets |
-| SQL Server Management Studio (SSMS) | Database interface | Allows SQL queries to be written and executed |
-| T-SQL | Data investigation and analysis | Profiles, cleans, transforms and analyses data |
-| Power BI Desktop | Business intelligence | Builds the data model, measures and interactive report |
-| DAX | Analytical calculations in Power BI | Creates measures and business KPIs |
-| GitHub | Project documentation and version control | Stores project files and makes the work accessible |
+| Q1 | How do sales revenue and delivered orders change over time? | SQL Q1, Sales Analytics dashboard |
+| Q2 | Which districts and time slots have the highest late delivery rates? | SQL Q2, Delivery Analytics dashboard |
+| Q3 | How do customer ratings differ between late and on-time deliveries? | SQL Q3, Delivery Analytics dashboard |
+| Q4 | Is the likelihood of a repeat purchase different after a late versus an on-time first delivery? | SQL Q4, Customer Analytics dashboard |
+| Q5 | Which products generate the highest revenue within each product category? | SQL Q5, Product Analytics dashboard |
 
 ---
 
-## 5. Overall Project Workflow
+## 3. Findings and recommendations
 
-The project follows this sequence:
+### What we found
 
-**Business Understanding → Data Generation → Data Loading → Data Profiling → Data Cleaning → Data Modelling → SQL Analysis → Python Analysis → Power BI → Validation**
+| Area | Finding | Evidence |
+|---|---|---|
+| Sales | Revenue increased through August and then declined. | Revenue was approximately 0.13M in January, 0.57M in July and August, and 0.46M in October. October was 15.2% below September. |
+| Sales | Household, Meat and Drinks generated the largest category revenues. | Household: 1.37M; Meat: 1.05M; Drinks: 0.90M. |
+| Delivery | Evening orders had a higher late delivery rate than day orders. | Evening: 29.27%; Day: 12.08%. |
+| Delivery | Praha 4 and Praha 9 had the highest displayed district late delivery rates. | Praha 4: 31.32%; Praha 9: 30.25%. |
+| Customer experience | Late deliveries were associated with lower average ratings. | Late: 2.79 / 5; On time: 4.25 / 5. |
+| Repeat purchase | The late-first-delivery group had a lower 60-day repeat-purchase rate. | Late first delivery: 56.3%; On-time first delivery: 77.0%. |
+| Products | The top 10 products generated a substantial share of revenue. | Top 10 products contributed 49.0% of total revenue. |
+| Products | Product revenue varied even though units sold were in a relatively similar range. | Products sold roughly 925–1,070 units each; revenue differed across products. |
 
-Each stage has a specific purpose. The next stage depends on the work completed in the previous one.
+**How to interpret these findings:** These are patterns in the generated dataset. For example, lower repeat purchasing after a late first delivery does not prove that the delay caused a customer not to return. Similarly, differences in product revenue do not by themselves establish whether price, discounts or product mix caused the differences.
+
+### Recommendations
+
+| # | Suggested action | How to evaluate it |
+|---|---|---|
+| 1 | Investigate evening delivery capacity, particularly in Praha 4 and Praha 9. | Compare late delivery rates by district and time slot after any operational change. |
+| 2 | Review delivery promises for time slots and districts with consistently higher late rates. | Monitor late delivery rates and customer ratings before and after a controlled change. |
+| 3 | Investigate the customer experience following a late first delivery. | Track repeat-purchase behaviour and test any retention intervention against a comparison group. |
+| 4 | Monitor customer ratings by delivery performance. | Review average ratings and rating distributions over time. |
+| 5 | Review product margins before prioritising products for promotion. | Combine revenue with product cost and margin data, which are not available in this project. |
+
+These are recommendations for further investigation and testing, not proven solutions. The project identifies associations and patterns; it does not establish causation or quantify financial savings.
 
 ---
 
-# 6. Step-by-Step Project Guide
+## 4. How the project was done
 
-This section explains how the project was carried out, why each stage was necessary, which tools were used, and where to go next when exploring the repository.
+```mermaid
+flowchart TD
+    A[Business questions and requirements]
+    A --> B[Generate synthetic data with Python]
+    B --> C[Load raw data into SQL Server]
+    C --> D[Profile data quality]
+    D --> E[Clean and standardise data]
+    E --> F[Create analytical views]
+    F --> G[SQL business analysis]
+    G --> H[Power BI dashboard]
+    G --> I[SQL validation checks]
+    J[Supplementary Python exploration]
+    H --> K[Findings and recommendations]
+    I --> K
+    J --> K
+```
 
-## Step 0 — Business Understanding and Requirements
+| Step | What | Tool | File |
+|---|---|---|---|
+| 0 | Define the business questions and scope | Markdown | [Business Requirements](docs/CommerceScope_BRD.md) |
+| 1 | Generate the synthetic data | Python | [`python/01_generate_data.py`](python/01_generate_data.py) |
+| 2 | Load the original data | SQL Server | [`sql/01_load_raw.sql`](sql/01_load_raw.sql) |
+| 3 | Profile data quality | T-SQL | [`sql/02_profile.sql`](sql/02_profile.sql) |
+| 4 | Clean and standardise the data | T-SQL | [`sql/03_clean.sql`](sql/03_clean.sql) |
+| 5 | Create analytical views | T-SQL | [`sql/04_create_views.sql`](sql/04_create_views.sql) |
+| 6 | Answer the five business questions | T-SQL | [`sql/05_analysis.sql`](sql/05_analysis.sql) |
+| 7 | Perform supplementary exploratory analysis | Python | [`python/02_analysis.ipynb`](python/02_analysis.ipynb) |
+| 8 | Build the interactive dashboard | Power BI, DAX | [`powerbi/CommerceScope.pbix`](powerbi/CommerceScope.pbix) |
+| 9 | Validate key analytical results | T-SQL | [`sql/06_validation_checks.sql`](sql/06_validation_checks.sql) |
 
-**Business question: What problem are we trying to solve?**
+---
 
-Before writing code or analysing data, we defined the business scenario and the questions that the analysis should answer.
+## 5. Step by step: what I did and why
 
-We identified the business objectives, scope, expected KPIs and analytical requirements.
+### Step 0: Business understanding
 
-**Tool:** Project documentation and Markdown.
+- **What:** Defined the fictional business scenario, business problem, five analytical questions, measurement rules and project scope.
+- **Why:** Without a clear business question, analysis can become a collection of unrelated charts. The questions determine which data, calculations and outputs are needed.
+- **Result:** [CommerceScope Business Requirements Document](docs/CommerceScope_BRD.md).
 
-**Deliverable:**
+### Step 1: Generate the data
 
-[CommerceScope Business Requirements Document](docs/CommerceScope_BRD.md)
+- **What:** A Python script generates four related CSV files: `customers`, `products`, `orders` and `order_items`.
+- **Why synthetic:** Real business data is often private. A synthetic dataset makes it possible to build a complete, reproducible portfolio project while deliberately introducing data-quality challenges.
+- **Reproducibility:** A fixed random seed is used so the generated dataset can be reproduced by running the script.
 
-**What to understand:** The requirements document explains why the data is needed and what decisions the analysis should support.
+**Data is intentionally imperfect:**
 
-↓
+| Problem introduced | Example |
+|---|---|
+| Duplicate records | Repeated customer or order records |
+| Inconsistent district labels | `Praha 4`, `praha 4`, `PRAHA 4`, `Prague 4`, `Praha4` |
+| Mixed date formats | `2026-03-05 18:20` and `05.03.2026 18:20` |
+| Prices stored as text | `49,90` and `49.90 Kč` |
+| Invalid values | Negative quantities and delivery timestamps before the order timestamp |
+| Missing values | Missing delivery timestamps, ratings and district information |
 
-## Step 1 — Synthetic Data Generation
+### Step 2: Load into SQL Server
 
-**Question: Where will the data come from?**
+- **What:** Loaded the source CSV files into a raw data layer in SQL Server.
+- **Why:** The original source data should be preserved. Keeping it separate from cleaned data makes it possible to investigate issues and compare the original values with the prepared results.
+- **Database:** `FreshBoxDB`.
+- **Layers:**
+  - `raw` — original source data.
+  - `clean` — standardised and prepared data.
+  - `dbo` — analytical views used for business analysis.
 
-Because FreshBox is a fictional business, we generated our own synthetic dataset using Python.
+### Step 3: Profile the data
 
-Four related CSV files were created:
+- **What:** Investigated row counts, duplicate records, missing values, inconsistent district labels, date and price formats, invalid values and key relationships.
+- **Why:** Data can look reasonable at first glance while still containing issues that distort business calculations.
+- **Main objective:** Understand the quality and structure of the data before deciding how to clean it.
+
+### Step 4: Clean the data
+
+- **What:** Created cleaned tables while preserving the original raw data.
+
+| Problem | Cleaning approach |
+|---|---|
+| Duplicate records | Investigate duplicate keys and retain the appropriate record for the analytical grain. |
+| District spelling variations | Standardise district labels to a consistent form such as `Praha N`. |
+| Mixed date formats | Convert supported formats into a consistent date/time data type. |
+| Price stored as text | Standardise decimal separators and remove currency text before numeric conversion. |
+| Invalid quantities | Exclude invalid negative-quantity records from the analytical data. |
+| Delivery before order | Treat the invalid delivery timestamp as untrusted rather than using it for delivery-performance classification. |
+| Missing rating | Preserve as missing; do not treat it as a zero rating. |
+| Missing delivery timestamp | Preserve as missing; do not classify the order as late or on time. |
+
+**Principle:** Cleaning should improve data reliability without inventing information. Missing or untrusted values remain visible and are handled according to the analytical question.
+
+### Step 5: Create analytical views
+
+A **view** is a saved SQL query that presents data in a reusable structure. Each view has a defined **grain**, meaning what one row represents.
+
+| View | One row represents | Used for |
+|---|---|---|
+| `dbo.vw_orders` | One order | Delivery, ratings and order-level analysis |
+| `dbo.vw_sales` | One delivered order item | Revenue, products and category analysis |
+| `dbo.vw_first_order` | One eligible customer | First delivery and 60-day repeat-purchase analysis |
+
+Separating these analytical views helps prevent double counting when combining order-level and order-item-level data.
+
+### Step 6: SQL analysis
+
+Five SQL analyses answer the five business questions.
+
+SQL techniques used include:
+
+- `JOIN` to combine related tables.
+- `GROUP BY` and aggregate functions to summarise data.
+- `CASE` to classify records.
+- Common Table Expressions (CTEs) to organise multi-step queries.
+- Window functions such as `LAG`, `RANK` and `ROW_NUMBER`.
+- Date functions to calculate monthly trends and observation windows.
+- `HAVING` and filtering to control which groups appear in the analysis.
+
+### Step 7: Python exploratory analysis
+
+- **What:** Used a Jupyter notebook for supplementary exploratory data analysis and visual exploration.
+- **Why:** Python provides another environment for examining distributions, patterns and relationships in data.
+- **Important limitation:** The attempted Python connection to SQL Server encountered a connection timeout. Therefore, the Python notebook is presented as supplementary exploration, not as a completed independent validation of SQL views or Power BI measures.
+
+### Step 8: Power BI dashboard
+
+The final Power BI report contains five pages, each with a clear purpose.
+
+| Page | Business question | Main content |
+|---|---|---|
+| Home | Where should the user start? | Project overview and navigation |
+| Sales Analytics | How is sales performance changing? | Revenue, delivered orders, average order value, monthly trends and category revenue |
+| Delivery Analytics | Where and when are deliveries late? | Late delivery rate, average delay, district and time-slot comparisons, customer ratings |
+| Customer Analytics | Does first-delivery performance relate to repeat purchasing? | Eligible customers, returning customers and 60-day repeat-purchase rate |
+| Product Analytics | Which products generate the most revenue? | Top products, units sold and revenue contribution |
+
+![Sales Analytics](screenshots/02_sales_analytics.png)
+
+![Delivery Analytics](screenshots/03_delivery_analytics.png)
+
+![Customer Analytics](screenshots/04_customer_analytics.png)
+
+![Product Analytics](screenshots/05_product_analytics.png)
+
+**Power BI data model**
+
+The report uses four tables connected through three one-to-many relationships:
+
+- Customers → Orders.
+- Orders → Order_Items.
+- Products → Order_Items.
+
+![Power BI data model](screenshots/data%20model.png)
+
+This is a relational model with single-direction filtering. It is not a star schema. A separate fact-and-dimension model could be explored as a future improvement.
+
+### Step 9: Validate
+
+- **What:** Used SQL validation queries to compare key analytical results with the Power BI report.
+- **Why:** A dashboard can look professional and still contain incorrect calculations. Validation checks whether the reported numbers are supported by the underlying analytical data.
+- **Validated areas:** Revenue, delivered orders, average order value, monthly revenue, delivery classifications, delay, ratings, repeat-purchase results and product analysis.
+- **Files:** [`sql/06_validation_checks.sql`](sql/06_validation_checks.sql).
+
+The key SQL validation results reconciled with the Power BI report. The Python-to-SQL cross-validation remains incomplete and is not claimed as a completed validation step.
+
+---
+
+## 6. The data
+
+The project uses four original CSV files generated by the Python script.
+
+| Table | Raw rows | Columns | Expected grain |
+|---|---:|---:|---|
+| `customers` | 1,836 | 3 | One customer record |
+| `products` | 42 | 4 | One product |
+| `orders` | 6,719 | 7 | One order |
+| `order_items` | 26,558 | 4 | One product line within an order |
+| **Total** | **35,155** | **18** | |
+
+Counts refer to the original source files before cleaning. Duplicate records are deliberately included in the generated raw data.
+
+**Observation period:** January–October 2026.
+
+The generated CSV files are created locally in the `data/` folder when the Python generator is run. They are not included in this repository by default.
+
+---
+
+## 7. Skills shown in this project
+
+| Skill | Where it is demonstrated |
+|---|---|
+| SQL: joins, CTEs, window functions, views and data types | `sql/03_clean.sql` to `sql/05_analysis.sql` |
+| Data profiling and cleaning | `sql/02_profile.sql`, `sql/03_clean.sql` |
+| Data modelling: table grain and relationships | Analytical views and Power BI model |
+| Power BI and DAX: measures, KPI cards and interactive reports | `powerbi/CommerceScope.pbix` |
+| Python: data generation, pandas and exploratory analysis | `python/` |
+| Data validation and quality control | `sql/06_validation_checks.sql` |
+| Business understanding and analytical thinking | Business questions and BRD |
+| Business communication | Findings, recommendations and dashboard |
+| Documentation and version control | README and GitHub repository |
+
+---
+
+## 8. Run it yourself
+
+**You need:**
+
+- Python 3.10 or newer.
+- SQL Server (SQL Server Express is suitable).
+- SQL Server Management Studio (SSMS).
+- Power BI Desktop (Windows).
+
+### 1. Get the project
+
+```bash
+git clone https://github.com/abhi-Udnoor/Retail-sales-customer-intelligence.git
+cd Retail-sales-customer-intelligence
+```
+
+Alternatively, select **Code → Download ZIP** on GitHub and extract the project folder.
+
+### 2. Set up Python
+
+Create and activate a virtual environment:
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+Install the required packages:
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Generate the data
+
+Run the generator from the project root folder:
+
+```bash
+python python/01_generate_data.py
+```
+
+The script generates four CSV files in the local `data/` folder:
 
 - `customers.csv`
 - `products.csv`
 - `orders.csv`
 - `order_items.csv`
 
-The data includes deliberately introduced data-quality problems to make the profiling and cleaning stages resemble a realistic analytics assignment.
+Expected original row counts:
 
-**Tools:** Python, Pandas, NumPy and Jupyter Notebook.
+| File | Rows |
+|---|---:|
+| customers | 1,836 |
+| products | 42 |
+| orders | 6,719 |
+| order_items | 26,558 |
 
-**Explore:** [01 — Generate Synthetic Data](python/01_generate_data.py)
+### 4. Load the raw data (SSMS)
 
-**Data output:** The generated CSV files are used as the source data for the next stage.
+1. Open SQL Server Management Studio.
+2. Connect to your SQL Server instance.
+3. Open `sql/01_load_raw.sql`.
+4. Check and update the file paths used by the data-loading statements so they point to your local `data/` folder.
+5. Execute the script.
 
-**Why this matters:** We need a dataset that represents the business scenario before we can investigate its quality or answer business questions.
+The script is designed to load the source files into the `FreshBoxDB` database and its data schemas.
 
-↓
+**Important:** SQL Server must be able to access the CSV file paths. If file permissions prevent loading, use a folder that the SQL Server service account can read and update the paths accordingly.
 
-## Step 2 — Load Data into SQL Server
+### 5. Profile, clean and build the views
 
-**Question: How can we store and work with the generated data efficiently?**
+Execute the SQL scripts in this order:
 
-The four CSV files were imported into Microsoft SQL Server.
+1. `sql/02_profile.sql` — inspect the data-quality results.
+2. `sql/03_clean.sql` — create the cleaned analytical tables.
+3. `sql/04_create_views.sql` — create the analytical views.
 
-We organised the database into separate layers:
+Read the profiling results before proceeding. The purpose is to understand the issues, not simply to run the scripts without reviewing the output.
 
-- **Raw layer:** Original imported source data, retained without overwriting it.
-- **Clean layer:** Prepared data with appropriate data types and cleaning rules.
-- **Analytical layer:** SQL views designed to answer business questions.
+### 6. Run the analysis
 
-**Tools:** SQL Server and SQL Server Management Studio (SSMS).
+Execute:
 
-**SQL script:**
+```text
+sql/05_analysis.sql
+```
 
-[01 — Load Raw Data](sql/01_load_raw.sql)
+The script returns the results for the five business questions.
 
-**Why this matters:** SQL Server provides a structured environment for joining related tables, investigating data quality and performing repeatable analysis.
+For example, the generated dataset produces approximately:
 
-↓
+- 29.27% late delivery rate for evening orders.
+- 12.08% late delivery rate for day orders.
 
-## Step 3 — Data Profiling
+Your results should match when using the same generated data and project logic.
 
-**Question: Can we trust the data before analysing it?**
+### 7. Python analysis (optional)
 
-Data profiling means systematically examining a dataset to understand its structure, completeness, validity and consistency.
+Open:
 
-We investigated:
+```text
+python/02_analysis.ipynb
+```
 
-- Number of rows and columns.
-- Column names and data types.
-- Missing and NULL values.
-- Duplicate records and duplicate keys.
-- Primary-key and foreign-key relationships.
-- Date and numerical formats.
-- Invalid values and inconsistent records.
-- Relationships and consistency between tables.
+Run the notebook cells to explore the dataset and its patterns.
 
-**Tool:** SQL Server / T-SQL.
+This notebook is supplementary. It does not currently provide a completed independent connection to SQL Server for validating the SQL views.
 
-**SQL script:**
+### 8. Open the dashboard
 
-[02 — Data Profiling](sql/02_profile.sql)
+1. Open `powerbi/CommerceScope.pbix` in Power BI Desktop.
+2. If necessary, update the SQL Server data source to your own server and the database `FreshBoxDB`.
+3. Apply the data-source changes.
+4. Refresh the report.
 
-**Why this matters:** A dataset may look correct at first glance but still contain missing values, invalid dates, duplicate records or broken relationships. These issues can produce misleading business results.
+The report contains all five dashboard pages, the DAX measures, visuals and data model.
 
-↓
+### 9. Validate
 
-## Step 4 — Data Cleaning and Preparation
+Execute:
 
-**Question: What needs to be corrected or standardised before analysis?**
+```text
+sql/06_validation_checks.sql
+```
 
-After profiling, we prepared the data in the clean layer while preserving the original raw data.
+Compare the SQL outputs with the Power BI report using the same data and filter context.
 
-The preparation work included:
+With all report filters cleared, key reference figures include:
 
-- Converting columns into appropriate data types.
-- Standardising date and time representations.
-- Investigating missing values.
-- Checking duplicate records and key integrity.
-- Validating relationships between tables.
-- Checking numerical and categorical values for validity.
-- Preserving meaningful missing information rather than automatically replacing everything with a default value.
+| Metric | Reference result |
+|---|---:|
+| Total Revenue | 4,300,562.80 |
+| Delivered Orders | 6,364 |
+| Average Order Value | 675.76 |
+| Late Delivery Rate | 19.71% |
+| Average Delay for Late Orders | 40.23 minutes |
+| 60-Day Repeat-Purchase Rate | 72.8% |
 
-### Important data treatment decisions
+The revenue amount is displayed as Kč in the Power BI report. It should be understood as the project's displayed reporting unit, not evidence of an independently verified real-world currency.
 
-- Missing delivery timestamps must not automatically be classified as on-time or late.
-- Missing customer ratings must not be treated as zero ratings.
-- Missing district information should remain identifiable as unknown rather than being assigned an invented district.
-- Data-quality problems should be investigated and handled according to their business meaning.
+---
 
-**Tool:** SQL Server / T-SQL.
+## 9. Limitations and next steps
 
-**SQL script:**
+### Limitations
 
-[03 — Data Cleaning](sql/03_clean.sql)
+- **Synthetic data:** FreshBox is fictional. Results demonstrate the analytical workflow, not real business performance.
+- **Limited observation period:** The dataset covers January to October 2026.
+- **Delivery classification:** 63 delivered orders do not have usable delivery timestamps and cannot be classified as late or on time.
+- **Missing ratings:** Customer ratings are not available for every delivered order. Rating averages use valid ratings only.
+- **Repeat-purchase eligibility:** The 60-day analysis includes only customers with a complete observation window.
+- **No cost information:** The project cannot calculate profit, product margins or actual logistics costs.
+- **No causal proof:** Differences in ratings and repeat purchasing are observed associations, not proof that late delivery caused the differences.
+- **Python validation:** The Python-to-SQL Server connection was not completed, so Python is not presented as an independent validation of the SQL and Power BI results.
+- **Relational model:** The Power BI report uses a simple relational model rather than a dedicated star schema.
 
-**Why this matters:** Analysis should be performed on data whose structure, types and quality have been investigated.
+### Next steps
 
-↓
+- Develop a dedicated star-schema model with fact and dimension tables.
+- Resolve the Python-to-SQL Server connection and add independent validation of selected analytical results.
+- Explore customer and product trends in more detail to investigate the revenue decline after August.
+- Extend the analysis with product cost and operational cost data if those become available.
+- Investigate delivery performance over a longer observation period.
 
-## Step 5 — Create Analytical Views
+These are possible improvements, not features claimed as already implemented.
 
-**Question: How can we prepare the cleaned data for business analysis?**
+---
 
-Instead of repeatedly writing complicated joins for every business question, we created reusable SQL views.
+## 10. Repository structure
 
-A SQL view is a saved query that presents data in a convenient structure without creating another independent copy of the underlying records.
+```text
+Retail-sales-customer-intelligence/
+│
+├── README.md
+├── requirements.txt
+├── .gitignore
+│
+├── docs/
+│   └── CommerceScope_BRD.md
+│
+├── python/
+│   ├── 01_generate_data.py
+│   └── 02_analysis.ipynb
+│
+├── sql/
+│   ├── 01_load_raw.sql
+│   ├── 02_profile.sql
+│   ├── 03_clean.sql
+│   ├── 04_create_views.sql
+│   ├── 05_analysis.sql
+│   └── 06_validation_checks.sql
+│
+├── powerbi/
+│   └── CommerceScope.pbix
+│
+└── screenshots/
+    ├── 01_home.png
+    ├── 02_sales_analytics.png
+    ├── 03_delivery_analytics.png
+    ├── 04_customer_analytics.png
+    ├── 05_product_analytics.png
+    ├── data model.png
+    └── README.md
+```
 
-The project includes three important analytical views:
+The generated CSV files are created locally in `data/` when the generator runs and are not committed to the repository by default.
 
-| View | What one row represents | Main purpose |
-|---|---|---|
-| `dbo.vw_orders` | One order | Delivery, order and customer-level analysis |
-| `dbo.vw_sales` | One delivered order item | Product, category, quantity and revenue analysis |
-| `dbo.vw_first_order` | One eligible customer | First delivery performance and 60-day repeat-purchase analysis |
+---
 
-**Tool:** SQL Server / T-SQL.
+## 11. Key terms in plain English
 
-**SQL script:**
-
-[04 — Create Analytical Views](sql/04_create_views.sql)
-
-**Why this matters:** Each view has a defined level of detail, also called its *grain*. Knowing the grain helps prevent incorrect aggregations and double counting.
-
-↓
-
-## Step 6 — SQL Business Analysis
-
-**Question: What can the data tell us about the business?**
-
-We used SQL to answer five business questions.
-
-| Analysis | Business question |
+| Term | Meaning |
 |---|---|
-| Q1 — Sales performance | How do monthly delivered orders and revenue change over time? |
-| Q2 — Delivery performance | How does late delivery vary by district and time slot? |
-| Q3 — Customer satisfaction | How do customer ratings differ between late and on-time deliveries? |
-| Q4 — Customer retention | How does first delivery performance relate to 60-day repeat purchasing? |
-| Q5 — Product performance | Which three products generate the highest revenue within each category? |
-
-The analysis uses SQL concepts such as:
-
-- `JOIN` to combine related datasets.
-- `GROUP BY` and aggregate functions to calculate business metrics.
-- `CASE` expressions to classify records.
-- Common Table Expressions (CTEs) to organise complex queries.
-- Window functions to rank products and identify first orders.
-- Date functions to calculate monthly performance and observation periods.
-
-**Tool:** SQL Server / T-SQL.
-
-**SQL script:**
-
-[05 — Business Analysis](sql/05_analysis.sql)
-
-**Why this matters:** SQL transforms prepared data into answers to specific business questions.
-
-↓
-
-## Step 7 — Python Exploratory Analysis
-
-**Question: Can we investigate the data and examine the analytical results using Python?**
-
-Python was used for exploratory analysis and additional investigation.
-
-The work focuses on understanding distributions, patterns and relationships in the data, and comparing relevant results with SQL.
-
-**Tools:** Python, Pandas, NumPy, Matplotlib and Jupyter Notebook.
-
-**Explore:** [02 — Python Exploratory Analysis](python/02_analysis.ipynb)
-
-**Why this matters:** Python provides a flexible environment for exploratory analysis and visual investigation, complementing SQL-based analysis.
-
-↓
-
-## Step 8 — Power BI Data Modelling and Dashboard
-
-**Question: How can we communicate the findings to business users?**
-
-We used Power BI Desktop to build an interactive report.
-
-The report contains five pages:
-
-1. **Home:** Project landing page and navigation.
-2. **Sales Analytics:** Revenue, delivered orders, average order value and product-category performance.
-3. **Delivery Analytics:** Delivery rates, delays, customer ratings and district/time-slot comparisons.
-4. **Customer Analytics:** Eligible customers, returning customers and repeat-purchase performance.
-5. **Product Analytics:** Product revenue, units sold and product contribution.
-
-### Understanding the Power BI Data Model
-
-A data model defines how different tables are connected and how information flows between them. These relationships allow Power BI to filter data correctly and calculate meaningful business metrics.
-
-#### 1. Source Tables and Relationships
-
-The project uses four source tables, connected through the following one-to-many relationships:
-
-- **Customers → Orders (1:*)**: One customer can place multiple orders, but each order belongs to one customer.
-- **Orders → Order Items (1:*)**: One order can contain multiple product line items, but each order item belongs to one order.
-- **Products → Order Items (1:*)**: One product can appear in multiple order items, but each order item refers to one product.
-
-All three relationships use **single-direction cross-filtering**, meaning filters flow from the one-side table to the many-side table.
-
-#### 2. Visualising the Data Model
-
-The following image shows the actual relationships configured between the four source tables in Power BI Desktop.
-
-![CommerceScope Power BI Data Model](screenshots/data_model.png)
-
-#### 3. What Is a Star Schema?
-
-A star schema is a common data-modelling design used in analytical databases and business intelligence tools such as Power BI.
-
-It generally consists of:
-
-- **Fact tables:** Store measurable business events, such as orders, sales, quantities and revenue.
-- **Dimension tables:** Store descriptive information used to analyse those events, such as customers, products, dates and locations.
-
-In a typical star schema, a central fact table connects directly to multiple dimension tables, creating a star-like structure.
-
-**How does this differ from the project model?**
-
-The four-table structure implemented in this project is a relational chain, not a fully implemented star schema. Although it supports the required reporting and analysis, a separate star-schema design could be developed for a more dimensional analytical model.
-
-**Tools:** Power BI Desktop and DAX.
-
-**Power BI report:**
-
-[CommerceScope Power BI Report](powerbi/CommerceScope.pbix)
-
-**Screenshots:**
-
-[Explore dashboard screenshots](screenshots/)
-
-**Why this matters:** A well-designed model helps Power BI filter and aggregate information correctly and makes business reporting easier to maintain.
-
-↓
-
-## Step 9 — Final Validation
-
-**Question: Are the dashboard numbers consistent with the underlying data?**
-
-A dashboard can look professional and still contain incorrect calculations. Therefore, we compared important Power BI metrics against SQL results.
-
-The validation included:
-
-- Total revenue and delivered orders.
-- Average order value.
-- Monthly revenue and order counts.
-- Revenue by category.
-- Delivery counts and delivery rates.
-- Average delivery delay.
-- Customer ratings by delivery performance.
-- Late delivery rates by district and time slot.
-- Customer eligibility and repeat-purchase metrics.
-- Product rankings and sales metrics.
-- Duplicate key checks and revenue reconciliation.
-
-We also investigated discrepancies instead of assuming that matching-looking results were correct.
-
-**Tools:** SQL Server / T-SQL and Power BI.
-
-**SQL script:**
-
-[06 — Validation Checks](sql/06_validation_checks.sql)
-
-**Why this matters:** Validation increases confidence that the business conclusions are supported by the underlying data.
+| **KPI** | A key number used to understand business performance, such as late delivery rate. |
+| **Raw layer** | The original source data preserved before cleaning. |
+| **Clean layer** | Data that has been standardised and prepared for analysis. |
+| **Data profiling** | Investigating a dataset to understand its structure, quality and potential problems. |
+| **Data cleaning** | Correcting or handling data-quality problems before analysis. |
+| **View** | A saved SQL query that presents data in a reusable structure. |
+| **Grain** | What one row in a table represents, such as one order or one product line. |
+| **CTE** | A named temporary query result used to organise a larger SQL query. |
+| **Window function** | An SQL calculation across related rows, useful for ranking and comparing records. |
+| **DAX** | The formula language used to create calculations and measures in Power BI. |
+| **Data model** | The tables and relationships that determine how data is connected in Power BI. |
+| **Validation** | Checking that calculations and reported results are correct and consistent. |
+| **Late delivery rate** | The percentage of assessable delivered orders classified as late. |
+| **60-day repeat-purchase rate** | The percentage of eligible customers who place another order within 60 days of their first delivered order. |
+| **Star schema** | A data-modelling structure with central fact tables connected to descriptive dimension tables. |
 
 ---
 
-## 7. Data Cleaning Principles
+## 12. About me
 
-The project follows several important data-quality principles:
+I'm **Abhijeet Udnoor**, a graduate in Environmental and Sustainability Engineering from the University of Chemistry and Technology, Prague (UCT Prague), currently transitioning into the field of data analytics.
 
-| Principle | How it is applied |
-|---|---|
-| Preserve raw data | Original source data is retained separately |
-| Correct data types | Dates, numbers and identifiers are checked and converted appropriately |
-| Investigate missing values | Missing data is examined in its business context |
-| Check duplicates | Key fields and record duplication are investigated |
-| Validate relationships | References between customers, orders, products and order items are checked |
-| Preserve unknowns | Missing information is not automatically replaced with invented values |
-| Validate calculations | Important analytical outputs are compared with SQL results |
+I'm looking for opportunities as a **Junior Data Analyst or in a related entry-level analytics role in Prague**, where I can apply my analytical skills, continue learning and contribute to data-driven decision-making.
 
-The objective is not to make every missing value disappear. It is to make the data reliable and document how incomplete or invalid records affect the analysis.
-
----
-
-## 8. Key Business Findings
-
-### Sales Performance
-
-- Total revenue: **4,300,562.80**
-- Delivered orders: **6,364**
-- Average order value: **675.76**
-- October revenue declined by **15.2%** compared with the previous month.
-- Household was the highest-revenue product category.
-
-### Delivery Performance
-
-- On-time delivery rate: **80.29%**
-- Late delivery rate: **19.71%**
-- Average delivery delay: **40.23 minutes**
-- Evening late-delivery rate: **29.27%**, compared with **12.08%** during daytime.
-- Average rating for late orders: **2.79/5**, compared with **4.25/5** for on-time orders.
-
-### Customer Retention
-
-- Eligible customers: **1,538**
-- Returning customers: **1,120**
-- 60-day repeat-purchase rate: **72.8%**
-- Repeat-purchase rate after an on-time first delivery: **77.0%**
-- Repeat-purchase rate after a late first delivery: **56.3%**
-
-### Product Performance
-
-- Active products: **42**
-- Total units sold: **42,005**
-- Top 10 products contributed approximately **49.0%** of total revenue.
-
-These are results from the synthetic dataset. Observed associations do not prove that one factor caused another.
-
----
-
-## 9. Business Recommendations
-
-Based on the findings, FreshBox could investigate the following actions:
-
-1. **Improve evening delivery operations:** Investigate delivery capacity, staffing and route planning during evening periods.
-2. **Investigate high-delay districts:** Examine operational reasons behind differences in delivery performance across districts.
-3. **Improve the first delivery experience:** Prioritise reliability for new customers, given the observed repeat-purchase difference.
-4. **Monitor customer satisfaction:** Investigate the lower ratings associated with late deliveries.
-5. **Monitor high-revenue products:** Track availability and performance of products that contribute substantially to revenue.
-
-These recommendations are directions for further business investigation, not proven causal interventions.
-
----
-
-## 10. How to Run the Project
-
-This section explains how someone can reproduce the project.
-
-### Requirements
-
-- Python
-- Jupyter Notebook
-- Required Python packages from `requirements.txt`
-- Microsoft SQL Server
-- SQL Server Management Studio (SSMS)
-- Power BI Desktop
-
-### Reproduction sequence
-
-**1. Obtain the project**
-
-Clone or download the GitHub repository.
-
-**2. Install Python dependencies**
-
-Install the packages listed in `requirements.txt`.
-
-**3. Generate the synthetic data**
-
-Open the data-generation notebook in the `python/` folder and execute its cells to generate the four CSV files.
-
-**4. Prepare the SQL Server database**
-
-Create or connect to the required SQL Server database.
-
-**5. Load the raw data**
-
-Follow the instructions in:
-
-[01 — Load Raw Data](sql/01_load_raw_data.sql)
-
-Make sure the SQL script's file paths point to the location of your generated CSV files.
-
-**6. Profile and clean the data**
-
-Run the scripts in order:
-
-- [02 — Data Profiling](sql/02_data_profiling.sql)
-- [03 — Data Cleaning](sql/03_clean_data.sql)
-
-**7. Create analytical views**
-
-Run:
-
-[04 — Create Analytical Views](sql/04_create_views.sql)
-
-**8. Perform business analysis**
-
-Run:
-
-[05 — Business Analysis](sql/05_analysis.sql)
-
-**9. Explore the Python analysis**
-
-Open the relevant analysis notebook in the `python/` folder.
-
-**10. Open the Power BI report**
-
-Open `CommerceScope.pbix` using Power BI Desktop. Configure the data source connection to your SQL Server environment if required, then refresh the report.
-
-**11. Validate the results**
-
-Run:
-
-[06 — Validation Checks](sql/06_validation_checks.sql)
-
-Compare the SQL results with the Power BI report.
-
-**Important:** The SQL scripts assume the expected database, schemas, source files and table names. Reproduction may require adapting local file paths and SQL Server connection settings.
-
----
-
-## 11. Project Limitations
-
-- The dataset is synthetic and does not represent actual business transactions.
-- The analysis covers only the generated observation period.
-- The 60-day repeat-purchase analysis includes customers with a complete observation window.
-- Some delivered orders have missing delivery timestamps and cannot be classified as late or on time.
-- Some customer ratings are missing.
-- Observed relationships do not establish causation.
-- Independent Python validation of all final dashboard metrics remains a future improvement.
-
----
-
-## 12. Repository Structure
-
-| Location | Purpose |
-|---|---|
-| `docs/` | Business requirements and project documentation |
-| `sql/` | SQL loading, profiling, cleaning, views, analysis and validation |
-| `python/` | Python data generation and analysis notebooks |
-| `powerbi/` | Power BI report |
-| `data/` | Dataset-related files, where included |
-| `screenshots/` | Dashboard and data-model screenshots |
-| `requirements.txt` | Python package requirements |
-| `.gitignore` | Files excluded from Git tracking |
-
-### Important Project Files
-
-**Business Requirements**
-
-[CommerceScope Business Requirements Document](docs/CommerceScope_BRD.md)
-
-**SQL Scripts**
-
-- [01 — Load Raw Data](sql/01_load_raw_data.sql)
-- [02 — Data Profiling](sql/02_data_profiling.sql)
-- [03 — Data Cleaning](sql/03_clean_data.sql)
-- [04 — Create Analytical Views](sql/04_create_views.sql)
-- [05 — Business Analysis](sql/05_analysis.sql)
-- [06 — Validation Checks](sql/06_validation_checks.sql)
-
-**Python**
-
-[Explore the Python project folder](python/)
-
-**Power BI**
-
-[CommerceScope Power BI Report](powerbi/CommerceScope.pbix)
-
-**Screenshots**
-
-[Explore dashboard and model screenshots](screenshots/)
-
----
-
-## 13. Final Note
-
-CommerceScope demonstrates a complete analytical workflow: understanding a business problem, generating and investigating data, preparing reliable datasets, performing analysis, building an interactive dashboard, and validating the results.
-
-The project is designed to demonstrate not only familiarity with analytical tools, but also the reasoning and data-quality practices behind sound business analysis.
-
-**Project:** CommerceScope  
-**Repository:** Retail-sales-customer-intelligence  
-**Business scenario:** FreshBox — Synthetic Online Grocery Retailer  
-**Location:** Prague, Czech Republic
+- **LinkedIn:** [linkedin.com/in/abhijeet-udnoor-09088b351](https://www.linkedin.com/in/abhijeet-udnoor-09088b351)
+- **Email:** [abhijeetudnoor1997@gmail.com](mailto:abhijeetudnoor1997@gmail.com)
