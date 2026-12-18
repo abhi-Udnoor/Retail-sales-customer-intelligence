@@ -1,153 +1,81 @@
-# Business Requirements Document (BRD)
+# CommerceScope: Project Brief
 
-## CommerceScope – FreshBox Grocery Analytics
-
-| Document Information | Details |
+| | |
 |---|---|
-| Project Name | CommerceScope |
-| Business | FreshBox (Fictional Business) |
-| Industry | Online Grocery & E-commerce |
-| Business Location | Prague, Czech Republic |
-| Document Type | Business Requirements Document |
-| Version | 1.0 |
-| Data Classification | Synthetic / Simulated |
+| **Business** | FreshBox, a fictional online grocery delivery company in Prague |
+| **Business owner** | Operations Manager (fictional role) |
+| **Version** | 1.0|
+| **Project type** | Self-initiated data analytics portfolio project |
+| **Data** | Synthetic, generated specifically for this project |
 
----
+## Problem
 
-## 1. Business Overview
+FreshBox operates across ten Prague districts. Management needs a clearer understanding of sales performance, delivery delays, customer satisfaction and repeat purchasing behaviour. In particular, it needs to identify where and when late deliveries are more common and understand how delivery performance relates to customer ratings and repeat purchases.
 
-FreshBox is a fictional online grocery delivery business operating in Prague, Czech Republic. The business offers grocery products across multiple categories and provides home delivery to customers across different districts.
+## Goal
 
-As the business grows, understanding sales performance, delivery reliability, customer purchasing behaviour and product contribution becomes increasingly important for effective operational and commercial decision-making.
+Develop a validated, five-page Power BI report that answers five business questions and helps management identify areas for further operational investigation and improvement.
 
-CommerceScope is an analytics initiative designed to transform FreshBox's synthetic operational data into meaningful business insights through SQL, Python and Power BI.
+## Requirements
 
-## 2. Business Problem
+| ID | Business question | Key metrics | Dashboard page | Completion criteria |
+|---|---|---|---|---|
+| **BR-01** | How do sales change over time? | Revenue, delivered orders, average order value (AOV), monthly revenue growth | Sales | Revenue reconciles with SQL results; monthly revenue and order trends are consistent with database results. |
+| **BR-02** | Where and when are deliveries late? | Late delivery rate, average delay among late orders | Delivery | District and time-slot rates reconcile with SQL results. Group sizes are considered when interpreting percentages. |
+| **BR-03** | Do late deliveries receive lower customer ratings? | Average rating for late and on-time deliveries; number of rated orders | Delivery | Missing ratings are excluded, not treated as zero; averages and rated-order counts reconcile with SQL results. |
+| **BR-04** | Do customers return less often after a late first delivery? | Overall 60-day repeat purchase rate; repeat rate by first-delivery performance | Customer | Only customers with a complete 60-day observation window are included; eligible and returning customer counts reconcile with SQL results. |
+| **BR-05** | Which products generate the highest revenue? | Top three products by revenue in each category; top-ten product revenue contribution | Product | Product rankings and revenue calculations reconcile with SQL results. |
 
-FreshBox requires a consolidated view of its business performance to understand the factors influencing revenue, customer retention and delivery operations.
+The Power BI report contains five pages: **Home, Sales Analytics, Delivery Analytics, Customer Analytics and Product Analytics**.
 
-The key business concerns include:
+## Agreed business rules
 
-- Understanding monthly sales and revenue trends.
-- Identifying districts and delivery periods with higher delivery delays.
-- Evaluating the relationship between delivery performance and customer ratings.
-- Understanding repeat-purchase behaviour following a customer's first delivery.
-- Identifying products contributing most significantly to revenue.
+- **Late delivery:** An order is late when its actual delivery timestamp is later than its promised delivery timestamp. No grace period is applied.
+- **Delivery classification:** Only delivered orders with valid actual and promised delivery timestamps are classified as late or on time. Orders without reliable timestamps remain unclassified.
+- **Late delivery rate:** Calculated using assessable delivered orders as the denominator. In the final results, 1,242 of 6,301 assessable delivered orders were late (19.71%). Another 63 delivered orders could not be classified.
+- **Revenue:** Revenue analysis includes delivered orders and excludes cancelled and other non-delivered orders.
+- **Customer ratings:** Missing ratings are excluded from average-rating calculations.
+- **Districts:** Missing district values are retained and displayed as "Unknown".
+- **60-day repeat purchase:** A customer is considered returning if they place another order within 60 days after their first delivered order. Only customers with a complete 60-day observation window are eligible.
+- **Product ranking:** Products are ranked by revenue within each product category.
 
-Without structured analysis, these patterns may remain difficult to identify and compare consistently.
+## Scope
 
-## 3. Business Objectives
+**In scope:**
+- Synthetic data generation and data-quality profiling.
+- Data cleaning, transformation and SQL analytical views.
+- SQL business analysis and validation.
+- Supplementary Python exploratory analysis.
+- Five-page Power BI dashboard.
+- Project documentation and reporting.
 
-The project aims to:
+**Out of scope:**
+- Live business data or production deployment.
+- Forecasting and predictive churn modelling.
+- Delivery capacity measurement or optimisation.
+- Logistics costs, profitability and profit-margin analysis.
+- Proving causal relationships between delivery performance and customer behaviour.
 
-1. Monitor sales performance and revenue trends over time.
-2. Identify delivery performance variations across districts and time slots.
-3. Understand customer satisfaction in relation to delivery performance.
-4. Evaluate customer repeat-purchase behaviour within a defined observation period.
-5. Identify high-performing products and categories based on revenue contribution.
-6. Provide an interactive reporting solution to support business analysis and decision-making.
+## Data overview
 
-## 4. Project Scope
+The project uses four synthetic source tables covering January to October 2026:
 
-### In Scope
+| Table | Rows | Description |
+|---|---:|---|
+| `customers` | 1,836 | Customer records |
+| `products` | 42 | Product catalogue |
+| `orders` | 6,719 | Customer orders |
+| `order_items` | 26,558 | Products and quantities within orders |
 
-- Synthetic grocery e-commerce data generation.
-- Data profiling, quality assessment and preparation.
-- SQL-based analytical data modelling and business analysis.
-- Python-based data generation and analytical exploration.
-- Power BI dashboard development.
-- Validation and reconciliation of key analytical results.
+The raw data deliberately contains imperfections, including duplicate records, missing values, inconsistent date formats, inconsistent district labels, irregular price formats and invalid values. These issues are investigated during profiling and addressed during data preparation.
 
-### Out of Scope
+## Risks and limitations
 
-- Live integration with an actual grocery delivery platform.
-- Real-time operational monitoring.
-- Predictive machine learning and demand forecasting.
-- Production deployment or automated business decision systems.
-- Actual customer or financial transaction data.
-
-## 5. Business Requirements
-
-| ID | Business Requirement | Expected Outcome |
-|---|---|---|
-| BR-01 | Analyse monthly sales performance. | Monthly delivered orders, revenue and month-over-month revenue growth. |
-| BR-02 | Evaluate delivery reliability. | On-time and late delivery performance, including district and time-slot comparisons. |
-| BR-03 | Assess customer satisfaction. | Customer ratings segmented by delivery performance. |
-| BR-04 | Evaluate customer retention. | 60-day repeat-purchase rate based on first delivered order. |
-| BR-05 | Identify product performance. | Revenue contribution and top revenue-generating products by category. |
-| BR-06 | Provide consolidated reporting. | Interactive Power BI dashboard covering the five analytical areas. |
-
-## 6. Key Performance Indicators (KPIs)
-
-The following measures will be used to evaluate business performance.
-
-| KPI | Business Definition |
+| Risk or limitation | How it is addressed |
 |---|---|
-| Total Revenue | Total revenue generated from delivered order items. |
-| Delivered Orders | Number of successfully delivered orders. |
-| Average Order Value (AOV) | Total revenue divided by delivered orders. |
-| On-Time Delivery Rate | Percentage of assessable delivered orders completed on or before the promised delivery time. |
-| Late Delivery Rate | Percentage of assessable delivered orders completed after the promised delivery time. |
-| Average Delivery Delay | Average delay among late deliveries, measured in minutes. |
-| Average Customer Rating | Average recorded customer rating for delivered orders. |
-| 60-Day Repeat Purchase Rate | Percentage of eligible customers placing another order within 60 days after their first delivered order. |
-| Product Revenue Contribution | Share of total revenue generated by individual products or product categories. |
-
-## 7. Data Requirements
-
-The project uses a synthetically generated grocery e-commerce dataset representing FreshBox's business operations.
-
-The analytical dataset includes information relating to:
-
-- Customers and customer locations.
-- Orders and order timestamps.
-- Products and product categories.
-- Order items, quantities and revenue.
-- Delivery promises and actual delivery timestamps.
-- Customer reviews and ratings.
-
-### Data Considerations
-
-- The dataset is simulated and does not represent actual FreshBox transactions.
-- Delivery performance is evaluated using available promised and actual delivery timestamps.
-- Orders without sufficient delivery information are excluded from assessable delivery calculations.
-- Repeat-purchase analysis requires customers to have a complete 60-day observation window.
-- Missing customer information is handled transparently during analysis.
-
-## 8. Expected Deliverables
-
-| Deliverable | Description |
-|---|---|
-| Synthetic Dataset | Generated grocery e-commerce data for the FreshBox business scenario. |
-| SQL Scripts | Data loading, profiling, cleaning, analytical views, business analysis and validation. |
-| Python Notebooks | Synthetic data generation and analytical exploration. |
-| Power BI Dashboard | Interactive business reporting across sales, delivery, customers and products. |
-| Business Requirements Document | Documented business context, objectives, scope and requirements. |
-| Project Documentation | Repository documentation, analytical findings and dashboard presentation. |
-
-## 9. Assumptions and Constraints
-
-- FreshBox is a fictional business created for this analytical project.
-- All business transactions and customer information are synthetically generated.
-- The analysis is limited to the available dataset and its observation period.
-- Analytical relationships do not necessarily establish cause-and-effect relationships.
-- Revenue and performance measures depend on the definitions and data quality established during preparation.
-- The dashboard represents historical analysis rather than live business monitoring.
-
-## 10. Acceptance Criteria
-
-The project will be considered complete when:
-
-1. The synthetic dataset is generated and its structure is documented.
-2. Data profiling and cleaning activities are completed and documented.
-3. Analytical SQL views and business queries execute successfully.
-4. The five defined business requirements are addressed through analysis.
-5. Key analytical metrics are validated for consistency across the available analytical outputs.
-6. The Power BI report presents the required business KPIs and analytical findings.
-7. Project documentation clearly explains the business context, methodology, assumptions and limitations.
-
----
-
-**Document End**
-
-*CommerceScope | FreshBox Grocery Analytics | Version 1.0*
+| Poor data quality may affect results | Profile the raw data, document cleaning rules and validate analytical results against SQL. |
+| Missing delivery timestamps may distort delivery rates | Keep unclassifiable orders separate and use only assessable delivered orders in the late-delivery-rate denominator. |
+| Small groups may produce misleading percentages | Consider group sizes when interpreting delivery performance. |
+| Correlation does not prove causation | Describe observed relationships without claiming that late delivery directly causes lower ratings or fewer repeat purchases. |
+| No cost or profit information is available | Report revenue and operational metrics only; do not calculate profitability or delivery costs. |
+| Synthetic data does not represent actual company performance | Treat all findings as results from a simulated business scenario, not real FreshBox operations. |
