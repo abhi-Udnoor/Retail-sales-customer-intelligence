@@ -196,7 +196,7 @@ We organised the database into separate layers:
 
 **SQL script:**
 
-[01 — Load Raw Data](sql/01_load_raw_data.sql)
+[01 — Load Raw Data](sql/01_load_raw.sql)
 
 **Why this matters:** SQL Server provides a structured environment for joining related tables, investigating data quality and performing repeatable analysis.
 
@@ -223,7 +223,7 @@ We investigated:
 
 **SQL script:**
 
-[02 — Data Profiling](sql/02_data_profiling.sql)
+[02 — Data Profiling](sql/02_profile.sql)
 
 **Why this matters:** A dataset may look correct at first glance but still contain missing values, invalid dates, duplicate records or broken relationships. These issues can produce misleading business results.
 
@@ -256,7 +256,7 @@ The preparation work included:
 
 **SQL script:**
 
-[03 — Data Cleaning](sql/03_clean_data.sql)
+[03 — Data Cleaning](sql/03_clean.sql)
 
 **Why this matters:** Analysis should be performed on data whose structure, types and quality have been investigated.
 
@@ -351,30 +351,40 @@ The report contains five pages:
 4. **Customer Analytics:** Eligible customers, returning customers and repeat-purchase performance.
 5. **Product Analytics:** Product revenue, units sold and product contribution.
 
-### Understanding the Power BI data model
+### Understanding the Power BI Data Model
 
-A data model defines how tables are connected so that filters and calculations work correctly.
+A data model defines how different tables are connected and how information flows between them. These relationships allow Power BI to filter data correctly and calculate meaningful business metrics.
 
-The four source tables have the following relational structure:
+#### 1. Source Tables and Relationships
 
-- Customers → Orders: one-to-many.
-- Orders → Order Items: one-to-many.
-- Products → Order Items: one-to-many.
+The project uses four source tables, connected through the following one-to-many relationships:
 
-The described relationships use single-direction filtering.
+- **Customers → Orders (1:*)**: One customer can place multiple orders, but each order belongs to one customer.
+- **Orders → Order Items (1:*)**: One order can contain multiple product line items, but each order item belongs to one order.
+- **Products → Order Items (1:*)**: One product can appear in multiple order items, but each order item refers to one product.
 
-### What is a star schema?
+All three relationships use **single-direction cross-filtering**, meaning filters flow from the one-side table to the many-side table.
 
-A star schema is a common design for analytical databases and Power BI models.
+#### 2. Visualising the Data Model
 
-It normally contains:
+The following image shows the actual relationships configured between the four source tables in Power BI Desktop.
 
-- **Fact tables:** Store measurable business events, such as orders, sales or quantities.
-- **Dimension tables:** Store descriptive information used to analyse facts, such as customers, products, dates and locations.
+![CommerceScope Power BI Data Model](screenshots/data%20model.png)
 
-A fact table sits at the centre, connected directly to descriptive dimension tables.
+#### 3. What Is a Star Schema?
 
-The four-table relational chain described above is not itself a fully implemented star schema. A star schema is a separate modelling design that can be used to organise analytical data for reporting. We distinguish the two rather than incorrectly labelling the existing relationships.
+A star schema is a common data-modelling design used in analytical databases and business intelligence tools such as Power BI.
+
+It generally consists of:
+
+- **Fact tables:** Store measurable business events, such as orders, sales, quantities and revenue.
+- **Dimension tables:** Store descriptive information used to analyse those events, such as customers, products, dates and locations.
+
+In a typical star schema, a central fact table connects directly to multiple dimension tables, creating a star-like structure.
+
+**How does this differ from the project model?**
+
+The four-table structure implemented in this project is a relational chain, not a fully implemented star schema. Although it supports the required reporting and analysis, a separate star-schema design could be developed for a more dimensional analytical model.
 
 **Tools:** Power BI Desktop and DAX.
 
