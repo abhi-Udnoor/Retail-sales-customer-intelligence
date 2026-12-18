@@ -1,7 +1,83 @@
-"""Creates SYNTHETIC (made-up) messy data for FreshBox Praha, a fictional online grocery.
-Run from the project folder:  python python/01_generate_data.py
-Patterns are planted on purpose: evenings and some districts are later,
-and late deliveries lead to lower ratings and fewer repeat orders."""
+
+"""
+SYNTHETIC DATA GENERATION — FRESHBOX PRAHA
+==========================================
+
+PURPOSE
+-------
+This script generates a fictional dataset for FreshBox Praha, an imaginary
+online grocery delivery business operating in Prague.
+
+The dataset simulates customer registrations, grocery orders, purchased
+products, delivery information and customer ratings.
+
+DATASET STRUCTURE
+-----------------
+Four CSV files are generated in the data/ folder:
+
+1. customers.csv
+   One row per customer, containing customer ID, district and signup date.
+
+2. products.csv
+   One row per product, containing product ID, name, category and list price.
+
+3. orders.csv
+   One row per order, containing customer details, order timestamps,
+   delivery information, order status and customer rating.
+
+4. order_items.csv
+   One row per product line within an order, containing order ID,
+   product ID, quantity and unit price.
+
+INTENTIONALLY INTRODUCED DATA-QUALITY ISSUES
+---------------------------------------------
+The data is deliberately imperfect to simulate challenges found in
+real-world business datasets. These include:
+
+- Missing values in selected fields.
+- Inconsistent district names and spellings.
+- Mixed date and time formats (ISO and Czech formats).
+- Inconsistent order-status representations.
+- Missing delivery timestamps and customer ratings.
+- Invalid delivery timestamps and negative quantities.
+- Inconsistent price formats.
+- Duplicate customer, order and order-item records.
+
+BUILT-IN BUSINESS PATTERNS
+--------------------------
+The synthetic data also contains deliberately introduced business
+patterns for analytical investigation:
+
+- Evening orders have a higher probability of late delivery.
+- Praha 4 and Praha 9 have higher late-delivery probabilities.
+- Late deliveries are associated with lower customer ratings.
+- Customers experiencing late deliveries are less likely to place
+  another order.
+
+These patterns allow the project to investigate sales performance,
+delivery reliability, customer satisfaction and repeat purchasing.
+
+REPRODUCIBILITY
+---------------
+A fixed random seed ensures that the same dataset is generated
+whenever the script is run with the same code and environment.
+
+HOW TO RUN
+----------
+From the project root folder, execute:
+
+    python python/01_generate_data.py
+
+The script creates the data/ directory if it does not exist and
+generates four CSV files inside it.
+
+NOTE
+----
+All records are artificially generated for learning and portfolio
+demonstration. They do not represent actual customers, transactions
+or business operations.
+"""
+
 import os, random
 from datetime import datetime, timedelta
 import pandas as pd
