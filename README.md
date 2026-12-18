@@ -246,7 +246,7 @@ The report uses four tables connected through three one-to-many relationships:
 - Orders → Order_Items.
 - Products → Order_Items.
 
-![Power BI data model](screenshots/data%20model.png)
+![Power BI data model](screenshots/data_model.png)
 
 This is a relational model with single-direction filtering. It is not a star schema. A separate fact-and-dimension model could be explored as a future improvement.
 
