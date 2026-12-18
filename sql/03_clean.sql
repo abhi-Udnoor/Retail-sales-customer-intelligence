@@ -1,6 +1,6 @@
 /*
 ===============================================================================
-SCRIPT:         03_clean_data.sql
+SCRIPT:         03_clean.sql
 DATABASE:       FreshBoxDB
 PURPOSE:        Create cleaned and validated analytical tables.
 
