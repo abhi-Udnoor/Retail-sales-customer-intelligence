@@ -299,12 +299,15 @@ The generated CSV files are created locally in the `data/` folder when the Pytho
 
 ## 8. Run it yourself
 
+
 **You need:**
 
 - Python 3.10 or newer.
-- SQL Server (SQL Server Express is suitable).
+- Microsoft SQL Server 2017 or newer (SQL Server Express is suitable).
 - SQL Server Management Studio (SSMS).
 - Power BI Desktop (Windows).
+- Microsoft ODBC Driver for SQL Server for Python-to-SQL Server connectivity, if running the optional Python database connection code.
+
 
 ### 1. Get the project
 
