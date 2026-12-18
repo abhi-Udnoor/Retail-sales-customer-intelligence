@@ -530,9 +530,11 @@ The generated CSV files are created locally in `data/` when the generator runs a
 
 ## 12. About me
 
-I'm **Abhijeet Udnoor**, a graduate in Environmental and Sustainability Engineering from the University of Chemistry and Technology, Prague (UCT Prague), currently transitioning into the field of data analytics.
+I'm Abhijeet Udnoor, a Master's graduate in Environmental and Sustainability Engineering from UCT Prague, moving into data analytics. As a laboratory researcher i generated, collected and worked with extensive experimental datasets. I enjoyed finding patterns in data and explaining what they mean, which led me to analytics.
 
-I'm looking for opportunities as a **Junior Data Analyst or in a related entry-level analytics role in Prague**, where I can apply my analytical skills, continue learning and contribute to data-driven decision-making.
+CommerceScope is my first end-to-end analytics project. I cleaned messy data in SQL Server, analysed it with SQL and Python, and built a Power BI dashboard.
+
+I'm looking for a Junior Data Analyst or similar entry-level role in Prague.
 
 - **LinkedIn:** [linkedin.com/in/abhijeet-udnoor-09088b351](https://www.linkedin.com/in/abhijeet-udnoor-09088b351)
 - **Email:** [abhijeetudnoor1997@gmail.com](mailto:abhijeetudnoor1997@gmail.com)
