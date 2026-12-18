@@ -369,7 +369,7 @@ All three relationships use **single-direction cross-filtering**, meaning filter
 
 The following image shows the actual relationships configured between the four source tables in Power BI Desktop.
 
-![CommerceScope Power BI Data Model](screenshots/data%20model.png)
+![CommerceScope Power BI Data Model](screenshots/data_model.png)
 
 #### 3. What Is a Star Schema?
 
